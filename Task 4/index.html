@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upcoming Online Events</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        /* Grid Layout for 9 Events */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        .card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        .card-content {
+            padding: 15px;
+            flex-grow: 1;
+        }
+        .card-content h3 {
+            margin: 0 0 10px 0;
+            font-size: 18px;
+        }
+        .card-content p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #555;
+        }
+        .check-in-btn {
+            background-color: #0d6efd;
+            color: white;
+            border: none;
+            padding: 10px;
+            width: calc(100% - 30px);
+            margin: 0 15px 15px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .check-in-btn:hover {
+            background-color: #0b5ed7;
+        }
+
+        /* Modal (Popup) Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            width: 350px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .modal h2 { margin-top: 0; }
+        .modal p { color: #666; font-size: 14px; }
+        .modal img {
+            margin: 20px 0;
+            width: 150px;
+            height: 150px;
+        }
+        .close-btn {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .close-btn:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎉 Upcoming Online Events</h1>
+<div class="grid-container" id="events-grid">
+</div>
+
+<div class="modal-overlay" id="qr-modal">
+    <div class="modal">
+        <h2>Event Check-In</h2>
+        <strong id="modal-title">Event Title</strong>
+        <p id="modal-date-time">Date & Time</p>
+        <img id="qr-code-img" src="" alt="QR Code">
+        <button class="close-btn" onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<script>
+    const GOOGLE_FORM_LINK = "https://docs.google.com/forms/d/e/1FAIpQLSeQ6PoXrWm379y_f3s4VTLTMLbEb5BnpIU0FzA8RvDyQ76c1A/viewform?usp=publish-editor";
+
+    // Array of 9 events
+    const events = [
+        { title: "Tech Innovation Summit", date: "Dec 10, 2025", time: "10:00 AM - 12:00 PM", img: "https://picsum.photos/300/150?random=1" },
+        { title: "Digital Marketing Workshop", date: "Dec 11, 2025", time: "2:00 PM - 4:00 PM", img: "https://picsum.photos/300/150?random=2" },
+        { title: "Leadership & Team Building", date: "Dec 12, 2025", time: "9:00 AM - 11:00 AM", img: "https://picsum.photos/300/150?random=3" },
+        { title: "AI & Machine Learning Bootcamp", date: "Dec 14, 2025", time: "1:00 PM - 3:00 PM", img: "https://picsum.photos/300/150?random=4" },
+        { title: "Entrepreneurship Talk", date: "Dec 15, 2025", time: "5:00 PM - 6:30 PM", img: "https://picsum.photos/300/150?random=5" },
+        { title: "UI/UX Design Conference", date: "Dec 16, 2025", time: "7:00 PM - 9:00 PM", img: "https://picsum.photos/300/150?random=6" },
+        { title: "Web Development Masterclass", date: "Dec 17, 2025", time: "10:00 AM - 1:00 PM", img: "https://picsum.photos/300/150?random=7" },
+        { title: "Cloud Computing Basics", date: "Dec 18, 2025", time: "3:00 PM - 5:00 PM", img: "https://picsum.photos/300/150?random=8" },
+        { title: "Cybersecurity Fundamentals", date: "Dec 19, 2025", time: "11:00 AM - 12:30 PM", img: "https://picsum.photos/300/150?random=9" }
+    ];
+
+    const grid = document.getElementById('events-grid');
+    const modal = document.getElementById('qr-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDateTime = document.getElementById('modal-date-time');
+    const qrCodeImg = document.getElementById('qr-code-img');
+
+    // Dynamically generate the 9 event cards
+    events.forEach((event, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <img src="${event.img}" alt="${event.title}">
+            <div class="card-content">
+                <h3>${event.title}</h3>
+                <p><strong>Date:</strong> ${event.date}</p>
+                <p><strong>Time:</strong> ${event.time}</p>
+                <p><strong>Venue:</strong> Online (Zoom/Meet)</p>
+            </div>
+            <button class="check-in-btn" onclick="openModal(${index})">Check In</button>
+        `;
+        grid.appendChild(card);
+    });
+
+    // Function to open the QR Code popup
+    function openModal(eventIndex) {
+        const event = events[eventIndex];
+        modalTitle.innerText = event.title;
+        modalDateTime.innerText = `${event.date} • ${event.time}`;
+
+        // Generate QR code pointing to the Google Form using a free API
+        const encodedFormUrl = encodeURIComponent(GOOGLE_FORM_LINK);
+        qrCodeImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodedFormUrl}`;
+
+        modal.style.display = 'flex';
+    }
+
+    // Function to close the popup
+    function closeModal() {
+        modal.style.display = 'none';
+    }
+</script>
+</body>
+</html>
